@@ -1,12 +1,12 @@
 # Dev-Soplan IDE
 
-Uma IDE web minimalista e responsiva inspirada no clássico Dev-C++, criada para escrever, executar e salvar programas na linguagem **soplan** (`.soup`). Tudo roda diretamente no navegador, sem necessidade de instalação.
+Uma IDE web minimalista e responsiva inspirada no clássico Dev-C++, criada para escrever, executar e salvar programas na linguagem **SOPLAN** (`.soup`). Tudo roda diretamente no navegador, sem necessidade de instalação.
 
 ---
 
-## Sobre a Linguagem soplan (`.soup`)
+## Sobre a Linguagem (`SOPLAN.soup`)
 
-A **soplan** (Sleep Oriented Language) é uma linguagem de programação didática e simplificada, projetada para focar na lógica de programação com uma sintaxe limpa e intuitiva.
+A **SOPLAN* (Sleep Oriented Language) é uma linguagem de programação didática e simplificada, projetada para focar na lógica de programação com uma sintaxe limpa e intuitiva.
 Os programas criado em SOPLAN, usam a extensão .soup (cujo significado é sopa).
 
 ### Sintaxe
@@ -104,7 +104,7 @@ while contador <= 5
 
 ## Como Usar
 
-1. Abra o arquivo `index.html` em qualquer navegador moderno.
+1. Abra <a href="https://fesihel.github.io/SOPLAN/"> essa IDE </a>.
 2. Escreva seu código **soplan** no editor (ou teste o exemplo já carregado).
 3. Clique em **Executar (F5)** ou pressione `F5` para rodar o programa.
 4. Interaja pelo console quando o programa solicitar entradas (`>`).
