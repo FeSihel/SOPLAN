@@ -6,8 +6,9 @@ Uma IDE web minimalista e responsiva inspirada no clássico Dev-C++, criada para
 
 ## Sobre a Linguagem (`SOPLAN.soup`)
 
-A **SOPLAN** (Sleep Oriented Language) é uma linguagem de programação didática e simplificada, projetada para focar na lógica de programação com uma sintaxe limpa e intuitiva.
+A **SOPLAN** (Sleep Oriented Language) é uma linguagem de programação esotérica, didática e simplificada, projetada para focar na exclusivamente na lógica.
 Os programas criado em SOPLAN, usam a extensão .soup (cujo significado é sopa).
+Confira o artigo <a href="https://esolangs.org/wiki/SOPLAN">Aqui</a>.
 
 ### Sintaxe
 
