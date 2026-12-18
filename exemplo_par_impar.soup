@@ -1,0 +1,22 @@
+[Programa de exemplo em soplan]
+[Verifica se um número é par ou ímpar e faz uma contagem]
+
+< "=== Verificador de Par ou Ímpar ==="
+< "Digite um número inteiro:"
+> num
+
+resto = num % 2
+
+if resto = 0
+    < "O número digitado é PAR!"
+else
+    < "O número digitado é ÍMPAR!"
+
+< ""
+< "Contando de 1 até 5:"
+contador = 1
+while contador <= 5
+    < contador
+    contador = contador + 1
+
+< "Programa finalizado!"
