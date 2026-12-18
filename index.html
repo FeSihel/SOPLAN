@@ -189,7 +189,7 @@
     <!-- Barra de Status Inferior -->
     <footer class="bg-slate-800 border-t border-slate-700 px-3 py-1 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div>Linguagem: <span class="text-slate-200 font-medium">soplan (.soup)</span></div>
-        <div class="hidden sm:block">Atalhos: <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-slate-200">F5</kbd> Executar &nbsp;|&nbsp; <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-slate-200">Ctrl+S</kbd> Salvar &nbsp;|&nbsp; <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-slate-200">Tab</kbd> Indentar</div>
+        <div class="hidden sm:block">Atalhos: <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-slate-200">F5</kbd> Executar &nbsp;|&nbsp; <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-slate-200">Ctrl+S</kbd> Salvar &nbsp;|&nbsp; <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-slate-200">Ctrl+Z</kbd> Desfazer &nbsp;|&nbsp; <kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-slate-200">Tab</kbd> Indentar</div>
     </footer>
 
     <!-- 2. Modal do Guia Rápido -->
@@ -301,6 +301,67 @@ while contador <= 5
         let pendingInputResolver = null;
         let layoutMode = 'vertical'; // 'vertical' (Embaixo) | 'horizontal' (Ao lado)
 
+        // ==========================================
+        // Pilha de Undo / Redo do Editor
+        // ==========================================
+        const undoStack = [];
+        const redoStack = [];
+        let lastSnapshot = null;
+        let historyTimer = null;
+
+        function makeSnapshot() {
+            return {
+                value: editor.value,
+                start: editor.selectionStart,
+                end: editor.selectionEnd
+            };
+        }
+
+        function recordHistory(immediate = false) {
+            const commit = () => {
+                const value = editor.value;
+                if (value === lastSnapshot) return;
+                if (lastSnapshot !== null) {
+                    undoStack.push({
+                        value: lastSnapshot,
+                        start: editor.selectionStart,
+                        end: editor.selectionEnd
+                    });
+                    if (undoStack.length > 100) undoStack.shift();
+                }
+                redoStack.length = 0;
+                lastSnapshot = value;
+            };
+            clearTimeout(historyTimer);
+            if (immediate) commit();
+            else historyTimer = setTimeout(commit, 250);
+        }
+
+        function applySnapshot(snap) {
+            if (!snap) return;
+            clearTimeout(historyTimer);
+            editor.value = snap.value;
+            lastSnapshot = snap.value;
+            editor.setSelectionRange(snap.start, snap.end);
+            updateLineNumbers();
+            updateCursorPos();
+        }
+
+        function undoEditor() {
+            recordHistory(true);
+            const prev = undoStack.pop();
+            if (!prev) return;
+            redoStack.push(makeSnapshot());
+            applySnapshot(prev);
+        }
+
+        function redoEditor() {
+            const next = redoStack.pop();
+            if (!next) return;
+            undoStack.push(makeSnapshot());
+            applySnapshot(next);
+        }
+
         function sanitizeSoupBaseName(raw) {
             const cleaned = (raw || 'programa')
                 .trim()
@@ -396,7 +457,7 @@ while contador <= 5
             document.body.classList.remove('cursor-row-resize', 'cursor-col-resize');
         }
 
-        // Eventos Pointer (mouse + touch moderno) e Touch fallback
+        // Eventos Pointer (mouse + touch moderno)
         resizer.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             startResizing();
@@ -407,8 +468,9 @@ while contador <= 5
         window.addEventListener('pointerup', stopResizing);
         window.addEventListener('pointercancel', stopResizing);
 
-        // Inicializa o editor
+        // Inicializa o editor e o snapshot inicial
         editor.value = EXAMPLE_CODE;
+        lastSnapshot = EXAMPLE_CODE;
         updateLineNumbers();
 
         // ==========================================
@@ -432,6 +494,7 @@ while contador <= 5
         editor.addEventListener('input', () => {
             updateLineNumbers();
             updateCursorPos();
+            recordHistory();
         });
         editor.addEventListener('click', updateCursorPos);
         editor.addEventListener('keyup', updateCursorPos);
@@ -442,22 +505,35 @@ while contador <= 5
         editor.addEventListener('keydown', (e) => {
             if (e.key === 'Tab') {
                 e.preventDefault();
+                recordHistory(true);
                 const start = editor.selectionStart;
                 const end = editor.selectionEnd;
                 editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
                 editor.selectionStart = editor.selectionEnd = start + 4;
                 updateLineNumbers();
                 updateCursorPos();
+                recordHistory(true);
             }
         });
 
         window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
             if (e.key === 'F5') {
                 e.preventDefault();
                 if (!isRunning) runSoplan();
-            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            } else if ((e.ctrlKey || e.metaKey) && key === 's') {
                 e.preventDefault();
                 saveFile();
+            } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'z') {
+                if (document.activeElement === editor || !guideModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    undoEditor();
+                }
+            } else if ((e.ctrlKey || e.metaKey) && (key === 'y' || (e.shiftKey && key === 'z'))) {
+                if (document.activeElement === editor || !guideModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    redoEditor();
+                }
             } else if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) {
                 guideModal.classList.add('hidden');
             }
@@ -478,7 +554,9 @@ while contador <= 5
 
         btnNew.addEventListener('click', () => {
             if (isRunning) stopExecution();
+            recordHistory(true);
             editor.value = `[Novo arquivo soplan]\n`;
+            lastSnapshot = editor.value;
             syncFileName('sem_titulo');
             updateLineNumbers();
             updateCursorPos();
@@ -507,7 +585,9 @@ while contador <= 5
             const reader = new FileReader();
             reader.onload = (ev) => {
                 if (isRunning) stopExecution();
+                recordHistory(true);
                 editor.value = ev.target.result;
+                lastSnapshot = editor.value;
                 syncFileName(file.name);
                 updateLineNumbers();
                 updateCursorPos();
