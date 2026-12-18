@@ -100,6 +100,12 @@
                 <input type="file" id="fileInput" accept=".soup,.txt" class="hidden">
             </label>
 
+            <div class="flex items-center bg-slate-900 border border-slate-600 rounded-md px-2 py-1 focus-within:border-sky-400 transition-colors" title="Nome do arquivo ao salvar">
+                <input id="fileNameInput" type="text" value="exemplo_par_impar" aria-label="Nome do arquivo .soup"
+                    class="w-28 sm:w-36 bg-transparent text-xs font-mono-code text-slate-100 focus:outline-none">
+                <span class="text-[11px] font-mono-code text-slate-400 select-none">.soup</span>
+            </div>
+
             <button id="btnSave" class="btn-header px-2.5 py-1.5 text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-md transition-colors flex items-center gap-1.5 cursor-pointer" title="Salvar arquivo (Ctrl+S)">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                 <span>Salvar (.soup)</span>
@@ -273,6 +279,7 @@ while contador <= 5
         const btnNew = document.getElementById('btnNew');
         const btnSave = document.getElementById('btnSave');
         const fileInput = document.getElementById('fileInput');
+        const fileNameInput = document.getElementById('fileNameInput');
         const currentFileLabel = document.getElementById('currentFileLabel');
         const statusDot = document.getElementById('statusDot');
         const statusText = document.getElementById('statusText');
@@ -293,6 +300,22 @@ while contador <= 5
         let stopRequested = false;
         let pendingInputResolver = null;
         let layoutMode = 'vertical'; // 'vertical' (Embaixo) | 'horizontal' (Ao lado)
+
+        function sanitizeSoupBaseName(raw) {
+            const cleaned = (raw || 'programa')
+                .trim()
+                .replace(/\.soup$/i, '')
+                .replace(/[\\/:*?"<>|]+/g, '_')
+                .replace(/\s+/g, '_');
+            return cleaned || 'programa';
+        }
+
+        function syncFileName(baseOrFullName) {
+            const base = sanitizeSoupBaseName(baseOrFullName);
+            currentFilename = `${base}.soup`;
+            if (fileNameInput) fileNameInput.value = base;
+            currentFileLabel.textContent = currentFilename;
+        }
 
         // ==========================================
         // Alternância de Layout e Redimensionamento
@@ -443,22 +466,32 @@ while contador <= 5
         // ==========================================
         // Ações dos Botões
         // ==========================================
+        fileNameInput.addEventListener('input', () => {
+            const base = sanitizeSoupBaseName(fileNameInput.value);
+            currentFilename = `${base}.soup`;
+            currentFileLabel.textContent = currentFilename;
+        });
+
+        fileNameInput.addEventListener('blur', () => {
+            syncFileName(fileNameInput.value);
+        });
+
         btnNew.addEventListener('click', () => {
             if (isRunning) stopExecution();
             editor.value = `[Novo arquivo soplan]\n`;
-            currentFilename = 'sem_titulo.soup';
-            currentFileLabel.textContent = currentFilename;
+            syncFileName('sem_titulo');
             updateLineNumbers();
             updateCursorPos();
             editor.focus();
         });
 
         function saveFile() {
+            syncFileName(fileNameInput ? fileNameInput.value : currentFilename);
             const blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = currentFilename.endsWith('.soup') ? currentFilename : currentFilename + '.soup';
+            a.download = currentFilename;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -475,8 +508,7 @@ while contador <= 5
             reader.onload = (ev) => {
                 if (isRunning) stopExecution();
                 editor.value = ev.target.result;
-                currentFilename = file.name;
-                currentFileLabel.textContent = currentFilename;
+                syncFileName(file.name);
                 updateLineNumbers();
                 updateCursorPos();
                 logConsole(`Arquivo "${file.name}" carregado.`, 'info');
