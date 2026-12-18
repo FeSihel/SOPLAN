@@ -1,0 +1,84 @@
+[Teste Final Completo - SOPLAN (Sleep Oriented Language)]
+[Cobre: comentários, variáveis, entrada (>), saída (<), matemática, comparações, if/else e while]
+
+< "=== TESTE FINAL SOPLAN ==="
+< ""
+
+[1. Variáveis e Saída]
+a = 10
+b = 3
+< "a ="
+< a
+< "b ="
+< b
+< ""
+
+[2. Operadores Matemáticos: + - * / %]
+soma = a + b
+sub = a - b
+mult = a * b
+div = a / b
+resto = a % b
+< "--- Matematica ---"
+< "10 + 3 ="
+< soma
+< "10 - 3 ="
+< sub
+< "10 * 3 ="
+< mult
+< "10 / 3 ="
+< div
+< "10 % 3 ="
+< resto
+< ""
+
+[3. Entrada do Usuário]
+< "--- Entrada ---"
+< "Digite um numero inteiro (ex: 7):"
+> num
+< "Voce digitou:"
+< num
+< ""
+
+[4. Comparações e If / Else: = != < > >= <=]
+< "--- Comparacoes ---"
+if num = 10
+	< "num = 10 (VERDADEIRO)"
+else
+	< "num = 10 (FALSO)"
+
+if num != 10
+	< "num != 10 (VERDADEIRO)"
+else
+	< "num != 10 (FALSO)"
+
+if num < 10
+	< "num < 10 (VERDADEIRO)"
+else
+	< "num < 10 (FALSO)"
+
+if num > 10
+	< "num > 10 (VERDADEIRO)"
+else
+	< "num > 10 (FALSO)"
+
+if num <= 10
+	< "num <= 10 (VERDADEIRO)"
+else
+	< "num <= 10 (FALSO)"
+
+if num >= 10
+	< "num >= 10 (VERDADEIRO)"
+else
+	< "num >= 10 (FALSO)"
+< ""
+
+[5. Laço While]
+< "--- Loop While (1 ate 5) ---"
+i = 1
+while i <= 5
+	< i
+	i = i + 1
+
+< ""
+< "=== TESTE CONCLUIDO ==="
