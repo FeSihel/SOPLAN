@@ -100,6 +100,7 @@ while contador <= 5
 | `Ctrl + S` | Salvar o arquivo `.soup` |
 | `Tab` | Inserir indentação (4 espaços) |
 | `Esc` | Fechar o modal do Guia Rápido |
+| `ctrl + z` | Desfaz alterações
 
 ---
 
